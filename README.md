@@ -112,6 +112,8 @@ It doesn't count your time spent salvaging and selling.
 
 ## Sharing it with friends
 
+**The live site: https://pcwhite42.github.io/poe2-exchange-planner/** (prices refresh every hour on GitHub).
+
 Two ways, both free:
 
 - **A website (recommended).** The repository includes `.github/workflows/site.yml`. On GitHub, it runs every
