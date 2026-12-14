@@ -1,0 +1,13 @@
+# Downloaded or built: the hourly workflow makes these
+tools/cache/
+tools/refresh.log
+prices.js
+history.js
+stamp.js
+poe2-exchange-planner.html
+_site/
+share/
+# Crops of your own stash tabs, used by two tests: kept out of the shared copy
+tests/fixtures/
+*.tmp
+__pycache__/

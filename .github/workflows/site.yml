@@ -1,0 +1,54 @@
+# Every hour: download the new hours of GGG's public Currency Exchange history, rebuild the planner page,
+# and publish it on GitHub Pages. Friends just open the site's address; nothing runs on anyone's PC.
+name: Update prices and publish
+
+on:
+  schedule:
+    - cron: '27 * * * *'      # GGG publishes each hour a little after it ends; the fetcher waits 25 minutes
+  push:
+    branches: [main]
+  workflow_dispatch:           # "Run workflow" button on the Actions tab
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Restore the hours downloaded before
+        uses: actions/cache@v4
+        with:
+          path: tools/cache
+          key: hours-${{ github.run_id }}
+          restore-keys: hours-
+      - name: Download new hours of exchange history
+        run: python -I tools/fetch_prices.py --hours 3
+      - name: Build the page and the site folder
+        run: |
+          python -I build.py
+          python -I tools/make_site.py
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
